@@ -1,0 +1,1224 @@
+```jsx
+import React, { useState, useEffect } from 'react';
+
+const App = () => {
+  // Mock data
+  const [user, setUser] = useState(null);
+  const [activePage, setActivePage] = useState('home');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedNiche, setSelectedNiche] = useState(null);
+  const [adminMode, setAdminMode] = useState(false);
+
+  // Mock niches
+  const niches = [
+    {
+      id: 1,
+      name: 'Health & Fitness',
+      slug: 'health-fitness',
+      color: 'from-emerald-500 to-teal-600',
+      icon: 'Dumbbell',
+      description: 'Discover the best fitness equipment, supplements, and wellness products to transform your health.',
+      subcategories: ['Supplements', 'Workout Equipment', 'Fitness Apparel', 'Wellness'],
+      featuredProducts: [
+        { id: 1, name: 'Protein Powder', price: '$49.99', image: 'https://placehold.co/300x200/10b981/ffffff?text=Protein+Powder', rating: 4.8, affiliateLink: '#' },
+        { id: 2, name: 'Yoga Mat', price: '$34.99', image: 'https://placehold.co/300x200/059669/ffffff?text=Yoga+Mat', rating: 4.6, affiliateLink: '#' },
+        { id: 3, name: 'Fitness Tracker', price: '$129.99', image: 'https://placehold.co/300x200/047857/ffffff?text=Fitness+Tracker', rating: 4.7, affiliateLink: '#' }
+      ]
+    },
+    {
+      id: 2,
+      name: 'Clothing',
+      slug: 'clothing',
+      color: 'from-rose-500 to-pink-600',
+      icon: 'Shirt',
+      description: 'Trendy fashion and apparel for every occasion, from casual wear to formal attire.',
+      subcategories: ['Casual Wear', 'Formal Wear', 'Activewear', 'Accessories'],
+      featuredProducts: [
+        { id: 4, name: 'Designer Jeans', price: '$89.99', image: 'https://placehold.co/300x200/dc2626/ffffff?text=Designer+Jeans', rating: 4.5, affiliateLink: '#' },
+        { id: 5, name: 'Leather Jacket', price: '$199.99', image: 'https://placehold.co/300x200/b91c1c/ffffff?text=Leather+Jacket', rating: 4.9, affiliateLink: '#' },
+        { id: 6, name: 'Sneakers', price: '$129.99', image: 'https://placehold.co/300x200/991b1b/ffffff?text=Sneakers', rating: 4.4, affiliateLink: '#' }
+      ]
+    },
+    {
+      id: 3,
+      name: 'Cooking Ware',
+      slug: 'cooking-ware',
+      color: 'from-amber-500 to-orange-600',
+      icon: 'ChefHat',
+      description: 'Premium kitchen tools and cookware to elevate your culinary experience.',
+      subcategories: ['Pots & Pans', 'Knives', 'Baking Tools', 'Small Appliances'],
+      featuredProducts: [
+        { id: 7, name: 'Non-Stick Pan', price: '$79.99', image: 'https://placehold.co/300x200/d97706/ffffff?text=Non-Stick+Pan', rating: 4.7, affiliateLink: '#' },
+        { id: 8, name: 'Chef Knife Set', price: '$149.99', image: 'https://placehold.co/300x200/b45309/ffffff?text=Chef+Knife+Set', rating: 4.8, affiliateLink: '#' },
+        { id: 9, name: 'Air Fryer', price: '$179.99', image: 'https://placehold.co/300x200/92400e/ffffff?text=Air+Fryer', rating: 4.6, affiliateLink: '#' }
+      ]
+    },
+    {
+      id: 4,
+      name: 'Digital Products',
+      slug: 'digital-products',
+      color: 'from-indigo-500 to-purple-600',
+      icon: 'Laptop',
+      description: 'Essential software, courses, and digital tools to boost your productivity and skills.',
+      subcategories: ['Software', 'Online Courses', 'Templates', 'Digital Art'],
+      featuredProducts: [
+        { id: 10, name: 'Photo Editing Software', price: '$129.99', image: 'https://placehold.co/300x200/4f46e5/ffffff?text=Photo+Editing', rating: 4.9, affiliateLink: '#' },
+        { id: 11, name: 'Web Design Course', price: '$199.99', image: 'https://placehold.co/300x200/4338ca/ffffff?text=Web+Design+Course', rating: 4.8, affiliateLink: '#' },
+        { id: 12, name: 'Resume Template Pack', price: '$29.99', image: 'https://placehold.co/300x200/3730a3/ffffff?text=Resume+Templates', rating: 4.5, affiliateLink: '#' }
+      ]
+    }
+  ];
+
+  // Mock blog posts
+  const blogPosts = [
+    {
+      id: 1,
+      title: '10 Best Protein Powders for Muscle Growth in 2024',
+      excerpt: 'Discover the top protein supplements that deliver results and value for money.',
+      content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
+      image: 'https://placehold.co/800x400/10b981/ffffff?text=Protein+Powder+Review',
+      category: 'Health & Fitness',
+      tags: ['protein', 'fitness', 'supplements'],
+      publishDate: '2024-01-15',
+      affiliateLinks: [
+        { text: 'Buy Optimum Nutrition Gold Standard', url: '#', cta: 'Buy Now' },
+        { text: 'View All Protein Supplements', url: '#', cta: 'Learn More' }
+      ],
+      readTime: '8 min read'
+    },
+    {
+      id: 2,
+      title: 'The Ultimate Guide to Building a Capsule Wardrobe',
+      excerpt: 'Learn how to create a versatile wardrobe with fewer, higher-quality pieces.',
+      content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
+      image: 'https://placehold.co/800x400/dc2626/ffffff?text=Capsule+Wardrobe',
+      category: 'Clothing',
+      tags: ['fashion', 'wardrobe', 'style'],
+      publishDate: '2024-01-12',
+      affiliateLinks: [
+        { text: 'Shop Minimalist Clothing Collection', url: '#', cta: 'Shop Now' },
+        { text: 'View Sustainable Fashion Brands', url: '#', cta: 'Learn More' }
+      ],
+      readTime: '12 min read'
+    },
+    {
+      id: 3,
+      title: 'Top 5 Air Fryers That Will Transform Your Cooking',
+      excerpt: 'Our comprehensive review of the best air fryers for healthy, delicious meals.',
+      content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
+      image: 'https://placehold.co/800x400/d97706/ffffff?text=Air+Fryer+Review',
+      category: 'Cooking Ware',
+      tags: ['air fryer', 'cooking', 'kitchen'],
+      publishDate: '2024-01-10',
+      affiliateLinks: [
+        { text: 'Buy Philips Air Fryer XXL', url: '#', cta: 'Buy Now' },
+        { text: 'Compare All Air Fryer Models', url: '#', cta: 'Learn More' }
+      ],
+      readTime: '10 min read'
+    },
+    {
+      id: 4,
+      title: 'Master Web Development: Top Online Courses Compared',
+      excerpt: 'Find the best online courses to learn web development in 2024.',
+      content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
+      image: 'https://placehold.co/800x400/4f46e5/ffffff?text=Web+Development+Course',
+      category: 'Digital Products',
+      tags: ['web development', 'courses', 'coding'],
+      publishDate: '2024-01-08',
+      affiliateLinks: [
+        { text: 'Enroll in Complete Web Developer Course', url: '#', cta: 'Enroll Now' },
+        { text: 'View All Programming Courses', url: '#', cta: 'Browse Courses' }
+      ],
+      readTime: '15 min read'
+    }
+  ];
+
+  // Mock videos
+  const videos = [
+    {
+      id: 1,
+      title: 'Full Body Workout Routine for Beginners',
+      description: 'A complete 30-minute workout you can do at home with minimal equipment.',
+      videoUrl: 'https://placehold.co/800x450/10b981/ffffff?text=Workout+Video',
+      thumbnail: 'https://placehold.co/400x225/10b981/ffffff?text=Workout+Thumbnail',
+      category: 'Health & Fitness',
+      duration: '30:00',
+      publishDate: '2024-01-14',
+      affiliateLinks: [
+        { text: 'Get This Workout Mat', url: '#', cta: 'Buy Now' },
+        { text: 'View Complete Home Gym Setup', url: '#', cta: 'Learn More' }
+      ],
+      views: '12.5K'
+    },
+    {
+      id: 2,
+      title: 'How to Style Denim: 5 Versatile Outfits',
+      description: 'Transform your denim collection with these stylish outfit combinations.',
+      videoUrl: 'https://placehold.co/800x450/dc2626/ffffff?text=Denim+Styling',
+      thumbnail: 'https://placehold.co/400x225/dc2626/ffffff?text=Denim+Thumbnail',
+      category: 'Clothing',
+      duration: '12:30',
+      publishDate: '2024-01-11',
+      affiliateLinks: [
+        { text: 'Shop This Denim Jacket', url: '#', cta: 'Shop Now' },
+        { text: 'View All Denim Collection', url: '#', cta: 'Browse Collection' }
+      ],
+      views: '8.2K'
+    }
+  ];
+
+  // Mock banner ads
+  const bannerAds = [
+    {
+      id: 1,
+      niche: 'Health & Fitness',
+      imageUrl: 'https://placehold.co/728x90/10b981/ffffff?text=Health+Special+Offer',
+      link: '#',
+      alt: 'Health Special Offer'
+    },
+    {
+      id: 2,
+      niche: 'Clothing',
+      imageUrl: 'https://placehold.co/728x90/dc2626/ffffff?text=Fashion+Sale',
+      link: '#',
+      alt: 'Fashion Sale'
+    }
+  ];
+
+  // Login function
+  const handleLogin = (e) => {
+    e.preventDefault();
+    setUser({ name: 'Admin', role: 'admin' });
+  };
+
+  // Logout function
+  const handleLogout = () => {
+    setUser(null);
+    setAdminMode(false);
+  };
+
+  // Filter content based on search
+  const filteredPosts = blogPosts.filter(post =>
+    post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    post.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    post.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()))
+  );
+
+  const filteredVideos = videos.filter(video =>
+    video.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    video.description.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const filteredProducts = niches.flatMap(niche =>
+    niche.featuredProducts.filter(product =>
+      product.name.toLowerCase().includes(searchQuery.toLowerCase())
+    )
+  );
+
+  // Components
+  const Header = () => (
+    <header className="bg-white shadow-lg sticky top-0 z-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center h-16">
+          <div className="flex items-center">
+            <div className="flex-shrink-0">
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-blue-500 bg-clip-text text-transparent">
+                AffiliateHub
+              </h1>
+            </div>
+          </div>
+          
+          <div className="hidden md:block flex-1 max-w-lg mx-8">
+            <div className="relative">
+              <input
+                type="text"
+                placeholder="Search products, blogs, or videos..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              />
+              <svg className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+          </div>
+
+          <div className="flex items-center space-x-4">
+            {user ? (
+              <div className="flex items-center space-x-4">
+                <button
+                  onClick={() => setAdminMode(!adminMode)}
+                  className="bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-purple-700 transition-colors"
+                >
+                  {adminMode ? 'User Mode' : 'Admin Mode'}
+                </button>
+                <button
+                  onClick={handleLogout}
+                  className="text-gray-600 hover:text-gray-900 transition-colors"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => setActivePage('login')}
+                className="bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-purple-700 transition-colors"
+              >
+                Login
+              </button>
+            )}
+          </div>
+        </div>
+        
+        {/* Mobile search */}
+        <div className="md:hidden pb-4">
+          <div className="relative">
+            <input
+              type="text"
+              placeholder="Search..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            />
+            <svg className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+
+  const Navigation = () => (
+    <nav className="bg-gray-50 border-b border-gray-200">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex space-x-8 overflow-x-auto py-4">
+          <button
+            onClick={() => setActivePage('home')}
+            className={`whitespace-nowrap px-1 py-4 text-sm font-medium border-b-2 transition-colors ${
+              activePage === 'home'
+                ? 'border-purple-500 text-purple-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            }`}
+          >
+            Home
+          </button>
+          
+          {niches.map((niche) => (
+            <button
+              key={niche.id}
+              onClick={() => {
+                setActivePage('niche');
+                setSelectedNiche(niche);
+              }}
+              className={`whitespace-nowrap px-1 py-4 text-sm font-medium border-b-2 transition-colors ${
+                activePage === 'niche' && selectedNiche?.id === niche.id
+                  ? 'border-purple-500 text-purple-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+              }`}
+            >
+              {niche.name}
+            </button>
+          ))}
+          
+          <button
+            onClick={() => setActivePage('blog')}
+            className={`whitespace-nowrap px-1 py-4 text-sm font-medium border-b-2 transition-colors ${
+              activePage === 'blog'
+                ? 'border-purple-500 text-purple-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            }`}
+          >
+            Blog
+          </button>
+          
+          <button
+            onClick={() => setActivePage('videos')}
+            className={`whitespace-nowrap px-1 py-4 text-sm font-medium border-b-2 transition-colors ${
+              activePage === 'videos'
+                ? 'border-purple-500 text-purple-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            }`}
+          >
+            Videos
+          </button>
+        </div>
+      </div>
+    </nav>
+  );
+
+  const HomePage = () => (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Hero Section */}
+      <div className="text-center mb-12">
+        <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+          Discover the Best Products
+          <span className="block text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-blue-500">
+            Through Honest Reviews
+          </span>
+        </h1>
+        <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          We test and review the top products so you can make informed purchasing decisions with confidence.
+        </p>
+      </div>
+
+      {/* Featured Products Slider */}
+      <div className="mb-12">
+        <h2 className="text-3xl font-bold text-gray-900 mb-6">Featured Products</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {niches.flatMap(niche => 
+            niche.featuredProducts.slice(0, 1).map(product => ({
+              ...product,
+              niche: niche
+            }))
+          ).map((item, index) => (
+            <div key={index} className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+              <div className={`bg-gradient-to-r ${item.niche.color} h-2`}></div>
+              <img 
+                src={item.image} 
+                alt={item.name}
+                className="w-full h-48 object-cover"
+              />
+              <div className="p-6">
+                <div className="flex items-center mb-2">
+                  <span className={`inline-block px-3 py-1 rounded-full text-xs font-medium text-white bg-gradient-to-r ${item.niche.color}`}>
+                    {item.niche.name}
+                  </span>
+                </div>
+                <h3 className="text-xl font-semibold text-gray-900 mb-2">{item.name}</h3>
+                <div className="flex items-center mb-3">
+                  <div className="flex items-center">
+                    {[...Array(5)].map((_, i) => (
+                      <svg
+                        key={i}
+                        className={`h-5 w-5 ${i < Math.floor(item.rating) ? 'text-yellow-400' : 'text-gray-300'}`}
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.462a1 1 0 00.95-.69l1.07-3.292z" />
+                      </svg>
+                    ))}
+                  </div>
+                  <span className="ml-2 text-sm text-gray-600">{item.rating}</span>
+                </div>
+                <p className="text-2xl font-bold text-gray-900 mb-4">{item.price}</p>
+                <button className="w-full bg-gradient-to-r from-purple-600 to-blue-500 text-white py-3 rounded-lg font-semibold hover:from-purple-700 hover:to-blue-600 transition-all duration-300 transform hover:scale-105">
+                  Buy Now
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Latest Blog Posts */}
+      <div className="mb-12">
+        <h2 className="text-3xl font-bold text-gray-900 mb-6">Latest Blog Posts</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {blogPosts.slice(0, 3).map((post) => (
+            <article key={post.id} className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+              <img 
+                src={post.image} 
+                alt={post.title}
+                className="w-full h-48 object-cover"
+              />
+              <div className="p-6">
+                <div className="flex items-center mb-3">
+                  <span className="inline-block px-3 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                    {post.category}
+                  </span>
+                  <span className="ml-2 text-sm text-gray-500">{post.readTime}</span>
+                </div>
+                <h3 className="text-xl font-semibold text-gray-900 mb-2 hover:text-purple-600 transition-colors">
+                  {post.title}
+                </h3>
+                <p className="text-gray-600 mb-4 line-clamp-3">{post.excerpt}</p>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-gray-500">{post.publishDate}</span>
+                  <button className="text-purple-600 font-medium hover:text-purple-800 transition-colors">
+                    Read More →
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      {/* Latest Videos */}
+      <div className="mb-12">
+        <h2 className="text-3xl font-bold text-gray-900 mb-6">Latest Videos</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {videos.slice(0, 2).map((video) => (
+            <div key={video.id} className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+              <img 
+                src={video.thumbnail} 
+                alt={video.title}
+                className="w-full h-48 object-cover"
+              />
+              <div className="p-6">
+                <div className="flex items-center mb-3">
+                  <span className="inline-block px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                    {video.category}
+                  </span>
+                  <span className="ml-2 text-sm text-gray-500">{video.duration}</span>
+                </div>
+                <h3 className="text-xl font-semibold text-gray-900 mb-2 hover:text-blue-600 transition-colors">
+                  {video.title}
+                </h3>
+                <p className="text-gray-600 mb-4 line-clamp-2">{video.description}</p>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-gray-500">{video.views} views</span>
+                  <button className="text-blue-600 font-medium hover:text-blue-800 transition-colors">
+                    Watch Video →
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
+  const NichePage = () => {
+    if (!selectedNiche) return null;
+
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className={`bg-gradient-to-r ${selectedNiche.color} rounded-2xl p-8 mb-8 text-white`}>
+          <div className="flex items-center mb-4">
+            <div className="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center mr-4">
+              <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
+            </div>
+            <h1 className="text-3xl font-bold">{selectedNiche.name}</h1>
+          </div>
+          <p className="text-lg opacity-90 max-w-2xl">{selectedNiche.description}</p>
+        </div>
+
+        {/* Banner Ad */}
+        {bannerAds.find(ad => ad.niche === selectedNiche.name) && (
+          <div className="mb-8 text-center">
+            <a href={bannerAds.find(ad => ad.niche === selectedNiche.name).link}>
+              <img 
+                src={bannerAds.find(ad => ad.niche === selectedNiche.name).imageUrl}
+                alt={bannerAds.find(ad => ad.niche === selectedNiche.name).alt}
+                className="mx-auto rounded-lg"
+              />
+            </a>
+          </div>
+        )}
+
+        {/* Subcategories */}
+        <div className="mb-8">
+          <h2 className="text-2xl font-bold text-gray-900 mb-4">Categories</h2>
+          <div className="flex flex-wrap gap-3">
+            {selectedNiche.subcategories.map((subcat, index) => (
+              <span
+                key={index}
+                className={`px-4 py-2 rounded-full text-sm font-medium bg-white border-2 border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer`}
+              >
+                {subcat}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Featured Products */}
+        <div className="mb-8">
+          <h2 className="text-2xl font-bold text-gray-900 mb-6">Featured Products</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {selectedNiche.featuredProducts.map((product) => (
+              <div key={product.id} className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                <img 
+                  src={product.image} 
+                  alt={product.name}
+                  className="w-full h-48 object-cover"
+                />
+                <div className="p-6">
+                  <h3 className="text-xl font-semibold text-gray-900 mb-2">{product.name}</h3>
+                  <div className="flex items-center mb-3">
+                    <div className="flex items-center">
+                      {[...Array(5)].map((_, i) => (
+                        <svg
+                          key={i}
+                          className={`h-5 w-5 ${i < Math.floor(product.rating) ? 'text-yellow-400' : 'text-gray-300'}`}
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.462a1 1 0 00.95-.69l1.07-3.292z" />
+                        </svg>
+                      ))}
+                    </div>
+                    <span className="ml-2 text-sm text-gray-600">{product.rating}</span>
+                  </div>
+                  <p className="text-2xl font-bold text-gray-900 mb-4">{product.price}</p>
+                  <div className="space-y-2">
+                    <button className="w-full bg-gradient-to-r from-purple-600 to-blue-500 text-white py-3 rounded-lg font-semibold hover:from-purple-700 hover:to-blue-600 transition-all duration-300 transform hover:scale-105">
+                      Buy Now
+                    </button>
+                    <button className="w-full border border-gray-300 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-50 transition-colors">
+                      Learn More
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Related Blog Posts */}
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-6">Related Articles</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {blogPosts.filter(post => post.category === selectedNiche.name).slice(0, 2).map((post) => (
+              <article key={post.id} className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                <img 
+                  src={post.image} 
+                  alt={post.title}
+                  className="w-full h-48 object-cover"
+                />
+                <div className="p-6">
+                  <div className="flex items-center mb-3">
+                    <span className="inline-block px-3 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                      {post.category}
+                    </span>
+                    <span className="ml-2 text-sm text-gray-500">{post.readTime}</span>
+                  </div>
+                  <h3 className="text-xl font-semibold text-gray-900 mb-2 hover:text-purple-600 transition-colors">
+                    {post.title}
+                  </h3>
+                  <p className="text-gray-600 mb-4 line-clamp-3">{post.excerpt}</p>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-500">{post.publishDate}</span>
+                    <button className="text-purple-600 font-medium hover:text-purple-800 transition-colors">
+                      Read More →
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const BlogPage = () => (
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="text-center mb-12">
+        <h1 className="text-4xl font-bold text-gray-900 mb-4">Affiliate Marketing Blog</h1>
+        <p className="text-xl text-gray-600">Expert reviews, buying guides, and tips to help you make the best purchasing decisions.</p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-8">
+        {blogPosts.map((post) => (
+          <article key={post.id} className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+            <img 
+              src={post.image} 
+              alt={post.title}
+              className="w-full h-64 object-cover"
+            />
+            <div className="p-8">
+              <div className="flex items-center mb-4">
+                <span className="inline-block px-3 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-800">
+                  {post.category}
+                </span>
+                <span className="ml-3 text-sm text-gray-500">{post.publishDate}</span>
+                <span className="ml-3 text-sm text-gray-500">•</span>
+                <span className="ml-3 text-sm text-gray-500">{post.readTime}</span>
+              </div>
+              
+              <h2 className="text-2xl font-bold text-gray-900 mb-4 hover:text-purple-600 transition-colors cursor-pointer">
+                {post.title}
+              </h2>
+              
+              <p className="text-gray-600 text-lg mb-6 leading-relaxed">{post.excerpt}</p>
+              
+              <div className="flex flex-wrap gap-2 mb-6">
+                {post.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="inline-block px-3 py-1 rounded-full text-sm bg-gray-100 text-gray-700"
+                  >
+                    #{tag}
+                  </span>
+                ))}
+              </div>
+
+              <div className="border-t border-gray-200 pt-6">
+                <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg p-6 mb-6">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-3">Recommended Products</h3>
+                  <div className="space-y-3">
+                    {post.affiliateLinks.map((link, index) => (
+                      <div key={index} className="flex items-center justify-between">
+                        <span className="text-gray-700">{link.text}</span>
+                        <button className="bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-purple-700 transition-colors">
+                          {link.cta}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <button className="text-purple-600 font-semibold hover:text-purple-800 transition-colors">
+                    Continue Reading →
+                  </button>
+                  
+                  <div className="flex items-center space-x-4">
+                    <button className="text-gray-500 hover:text-purple-600 transition-colors">
+                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M18 1c-2.63 0-5.07.988-6.955 2.702C9.16 1.988 6.716 1 4.085 1 1.568 1 .424 3.985 2.71 5.694c.908.68 2.036 1.138 3.289 1.336C4.797 8.548 4 10.168 4 12v1c0 2.21 1.79 4 4 4h8c2.21 0 4-1.79 4-4v-1c0-1.832-.797-3.452-2-3.964 1.253-.198 2.381-.656 3.289-1.336C23.576 7.984 22.432 4 19.915 4c-.337 0-.666.02-.99.058C18.587 2.533 18.307 1.778 18 1z"/>
+                      </svg>
+                    </button>
+                    <button className="text-gray-500 hover:text-blue-600 transition-colors">
+                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/>
+                      </svg>
+                    </button>
+                    <button className="text-gray-500 hover:text-red-600 transition-colors">
+                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+
+  const VideosPage = () => (
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="text-center mb-12">
+        <h1 className="text-4xl font-bold text-gray-900 mb-4">Video Reviews & Guides</h1>
+        <p className="text-xl text-gray-600">Watch our in-depth video reviews and tutorials to see products in action.</p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        {videos.map((video) => (
+          <div key={video.id} className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+            <div className="relative">
+              <img 
+                src={video.thumbnail} 
+                alt={video.title}
+                className="w-full h-48 object-cover"
+              />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="w-16 h-16 bg-white bg-opacity-20 rounded-full flex items-center justify-center backdrop-blur-sm">
+                  <svg className="w-8 h-8 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z"/>
+                  </svg>
+                </div>
+              </div>
+              <div className="absolute bottom-2 right-2 bg-black bg-opacity-75 text-white text-xs px-2 py-1 rounded">
+                {video.duration}
+              </div>
+            </div>
+            
+            <div className="p-6">
+              <div className="flex items-center mb-3">
+                <span className="inline-block px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+                  {video.category}
+                </span>
+                <span className="ml-3 text-sm text-gray-500">{video.views} views</span>
+              </div>
+              
+              <h2 className="text-xl font-bold text-gray-900 mb-2 hover:text-blue-600 transition-colors cursor-pointer">
+                {video.title}
+              </h2>
+              
+              <p className="text-gray-600 mb-6 line-clamp-3">{video.description}</p>
+              
+              <div className="border-t border-gray-200 pt-6">
+                <h3 className="text-lg font-semibold text-gray-900 mb-3">Recommended Products</h3>
+                <div className="space-y-3">
+                  {video.affiliateLinks.map((link, index) => (
+                    <div key={index} className="flex items-center justify-between">
+                      <span className="text-gray-700">{link.text}</span>
+                      <button className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
+                        {link.cta}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  const LoginPage = () => (
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-md w-full space-y-8">
+        <div className="text-center">
+          <h2 className="text-3xl font-bold text-gray-900">Admin Login</h2>
+          <p className="mt-2 text-gray-600">Sign in to manage your affiliate content</p>
+        </div>
+        
+        <form className="mt-8 space-y-6" onSubmit={handleLogin}>
+          <div className="rounded-md shadow-sm -space-y-px">
+            <div>
+              <label htmlFor="email" className="sr-only">Email address</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                required
+                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-purple-500 focus:border-purple-500 focus:z-10 sm:text-sm"
+                placeholder="Email address"
+              />
+            </div>
+            <div>
+              <label htmlFor="password" className="sr-only">Password</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                required
+                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-purple-500 focus:border-purple-500 focus:z-10 sm:text-sm"
+                placeholder="Password"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <div className="flex items-center">
+              <input
+                id="remember-me"
+                name="remember-me"
+                type="checkbox"
+                className="h-4 w-4 text-purple-600 focus:ring-purple-500 border-gray-300 rounded"
+              />
+              <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-900">
+                Remember me
+              </label>
+            </div>
+
+            <div className="text-sm">
+              <a href="#" className="font-medium text-purple-600 hover:text-purple-500">
+                Forgot your password?
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <button
+              type="submit"
+              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"
+            >
+              Sign in
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+
+  const AdminDashboard = () => (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
+        <p className="text-gray-600">Manage your affiliate content and track performance</p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div className="bg-white rounded-xl shadow-lg p-6">
+          <div className="flex items-center">
+            <div className="p-3 rounded-full bg-blue-100 text-blue-600">
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+            </div>
+            <div className="ml-4">
+              <p className="text-sm font-medium text-gray-600">Total Clicks</p>
+              <p className="text-2xl font-bold text-gray-900">12,345</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl shadow-lg p-6">
+          <div className="flex items-center">
+            <div className="p-3 rounded-full bg-green-100 text-green-600">
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div className="ml-4">
+              <p className="text-sm font-medium text-gray-600">Estimated Earnings</p>
+              <p className="text-2xl font-bold text-gray-900">$2,456</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl shadow-lg p-6">
+          <div className="flex items-center">
+            <div className="p-3 rounded-full bg-purple-100 text-purple-600">
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+              </svg>
+            </div>
+            <div className="ml-4">
+              <p className="text-sm font-medium text-gray-600">Blog Posts</p>
+              <p className="text-2xl font-bold text-gray-900">24</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl shadow-lg p-6">
+          <div className="flex items-center">
+            <div className="p-3 rounded-full bg-orange-100 text-orange-600">
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div className="ml-4">
+              <p className="text-sm font-medium text-gray-600">Videos</p>
+              <p className="text-2xl font-bold text-gray-900">8</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="bg-white rounded-xl shadow-lg p-6">
+          <h2 className="text-xl font-bold text-gray-900 mb-4">Quick Actions</h2>
+          <div className="space-y-3">
+            <button className="w-full text-left p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+              <div className="flex items-center">
+                <svg className="w-5 h-5 text-purple-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                </svg>
+                <span className="font-medium">Add New Blog Post</span>
+              </div>
+            </button>
+            <button className="w-full text-left p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+              <div className="flex items-center">
+                <svg className="w-5 h-5 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                <span className="font-medium">Upload Video</span>
+              </div>
+            </button>
+            <button className="w-full text-left p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+              <div className="flex items-center">
+                <svg className="w-5 h-5 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                <span className="font-medium">Manage Products</span>
+              </div>
+            </button>
+            <button className="w-full text-left p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+              <div className="flex items-center">
+                <svg className="w-5 h-5 text-orange-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                <span className="font-medium">Edit Niche Pages</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl shadow-lg p-6">
+          <h2 className="text-xl font-bold text-gray-900 mb-4">Recent Activity</h2>
+          <div className="space-y-4">
+            <div className="flex items-center p-3 bg-gray-50 rounded-lg">
+              <div className="w-2 h-2 bg-green-500 rounded-full mr-3"></div>
+              <div>
+                <p className="text-sm font-medium text-gray-900">New blog post published</p>
+                <p className="text-sm text-gray-500">10 minutes ago</p>
+              </div>
+            </div>
+            <div className="flex items-center p-3 bg-gray-50 rounded-lg">
+              <div className="w-2 h-2 bg-blue-500 rounded-full mr-3"></div>
+              <div>
+                <p className="text-sm font-medium text-gray-900">Video uploaded: "Top 5 Air Fryers"</p>
+                <p className="text-sm text-gray-500">2 hours ago</p>
+              </div>
+            </div>
+            <div className="flex items-center p-3 bg-gray-50 rounded-lg">
+              <div className="w-2 h-2 bg-purple-500 rounded-full mr-3"></div>
+              <div>
+                <p className="text-sm font-medium text-gray-900">Affiliate link clicked 24 times</p>
+                <p className="text-sm text-gray-500">3 hours ago</p>
+              </div>
+            </div>
+            <div className="flex items-center p-3 bg-gray-50 rounded-lg">
+              <div className="w-2 h-2 bg-orange-500 rounded-full mr-3"></div>
+              <div>
+                <p className="text-sm font-medium text-gray-900">New niche added: "Home & Garden"</p>
+                <p className="text-sm text-gray-500">1 day ago</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const SearchResults = () => {
+    const hasResults = filteredPosts.length > 0 || filteredVideos.length > 0 || filteredProducts.length > 0;
+
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900">
+            Search Results for "{searchQuery}"
+          </h1>
+          <p className="text-gray-600 mt-2">
+            {hasResults 
+              ? `Found ${filteredPosts.length + filteredVideos.length + filteredProducts.length} results`
+              : 'No results found'
+            }
+          </p>
+        </div>
+
+        {!hasResults ? (
+          <div className="text-center py-12">
+            <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <h3 className="mt-2 text-lg font-medium text-gray-900">No results found</h3>
+            <p className="mt-1 text-gray-500">Try adjusting your search terms</p>
+          </div>
+        ) : (
+          <div className="space-y-12">
+            {filteredPosts.length > 0 && (
+              <div>
+                <h2 className="text-2xl font-bold text-gray-900 mb-6">Blog Posts</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {filteredPosts.map((post) => (
+                    <article key={post.id} className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                      <img 
+                        src={post.image} 
+                        alt={post.title}
+                        className="w-full h-48 object-cover"
+                      />
+                      <div className="p-6">
+                        <div className="flex items-center mb-3">
+                          <span className="inline-block px-3 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                            {post.category}
+                          </span>
+                          <span className="ml-2 text-sm text-gray-500">{post.readTime}</span>
+                        </div>
+                        <h3 className="text-xl font-semibold text-gray-900 mb-2 hover:text-purple-600 transition-colors">
+                          {post.title}
+                        </h3>
+                        <p className="text-gray-600 mb-4 line-clamp-3">{post.excerpt}</p>
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-gray-500">{post.publishDate}</span>
+                          <button className="text-purple-600 font-medium hover:text-purple-800 transition-colors">
+                            Read More →
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {filteredVideos.length > 0 && (
+              <div>
+                <h2 className="text-2xl font-bold text-gray-900 mb-6">Videos</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {filteredVideos.map((video) => (
+                    <div key={video.id} className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                      <img 
+                        src={video.thumbnail} 
+                        alt={video.title}
+                        className="w-full h-48 object-cover"
+                      />
+                      <div className="p-6">
+                        <div className="flex items-center mb-3">
+                          <span className="inline-block px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                            {video.category}
+                          </span>
+                          <span className="ml-2 text-sm text-gray-500">{video.duration}</span>
+                        </div>
+                        <h3 className="text-xl font-semibold text-gray-900 mb-2 hover:text-blue-600 transition-colors">
+                          {video.title}
+                        </h3>
+                        <p className="text-gray-600 mb-4 line-clamp-2">{video.description}</p>
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-gray-500">{video.views} views</span>
+                          <button className="text-blue-600 font-medium hover:text-blue-800 transition-colors">
+                            Watch Video →
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {filteredProducts.length > 0 && (
+              <div>
+                <h2 className="text-2xl font-bold text-gray-900 mb-6">Products</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {filteredProducts.map((product) => {
+                    const niche = niches.find(n => n.featuredProducts.some(p => p.id === product.id));
+                    return (
+                      <div key={product.id} className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                        <div className={`bg-gradient-to-r ${niche.color} h-2`}></div>
+                        <img 
+                          src={product.image} 
+                          alt={product.name}
+                          className="w-full h-48 object-cover"
+                        />
+                        <div className="p-6">
+                          <div className="flex items-center mb-2">
+                            <span className={`inline-block px-3 py-1 rounded-full text-xs font-medium text-white bg-gradient-to-r ${niche.color}`}>
+                              {niche.name}
+                            </span>
+                          </div>
+                          <h3 className="text-xl font-semibold text-gray-900 mb-2">{product.name}</h3>
+                          <div className="flex items-center mb-3">
+                            <div className="flex items-center">
+                              {[...Array(5)].map((_, i) => (
+                                <svg
+                                  key={i}
+                                  className={`h-5 w-5 ${i < Math.floor(product.rating) ? 'text-yellow-400' : 'text-gray-300'}`}
+                                  fill="currentColor"
+                                  viewBox="0 0 20 20"
+                                >
+                                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.462a1 1 0 00.95-.69l1.07-3.292z" />
+                                </svg>
+                              ))}
+                            </div>
+                            <span className="ml-2 text-sm text-gray-600">{product.rating}</span>
+                          </div>
+                          <p className="text-2xl font-bold text-gray-900 mb-4">{product.price}</p>
+                          <button className="w-full bg-gradient-to-r from-purple-600 to-blue-500 text-white py-3 rounded-lg font-semibold hover:from-purple-700 hover:to-blue-600 transition-all duration-300 transform hover:scale-105">
+                            Buy Now
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  // Main render
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <Header />
+      <Navigation />
+      
+      {searchQuery && activePage !== 'login' ? (
+        <SearchResults />
+      ) : user && adminMode ? (
+        <AdminDashboard />
+      ) : activePage === 'home' ? (
+        <HomePage />
+      ) : activePage === 'niche' ? (
+        <NichePage />
+      ) : activePage === 'blog' ? (
+        <BlogPage />
+      ) : activePage === 'videos' ? (
+        <VideosPage />
+      ) : activePage === 'login' ? (
+        <LoginPage />
+      ) : (
+        <HomePage />
+      )}
+      
+      {/* Footer */}
+      <footer className="bg-gray-900 text-white mt-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div className="col-span-1 md:col-span-2">
+              <h3 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent mb-4">
+                AffiliateHub
+              </h3>
+              <p className="text-gray-300 mb-4">
+                We provide honest reviews and recommendations for the best products across various categories. 
+                Our goal is to help you make informed purchasing decisions.
+              </p>
+              <div className="flex space-x-4">
+                <a href="#" className="text-gray-400 hover:text-white transition-colors">
+                  <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/>
+                  </svg>
+                </a>
+                <a href="#" className="text-gray-400 hover:text-white transition-colors">
+                  <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/>
+                  </svg>
+                </a>
+                <a href="#" className="text-gray-400 hover:text-white transition-colors">
+                  <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.163c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+            
+            <div>
+              <h4 className="text-lg font-semibold mb-4">Categories</h4>
+              <ul className="space-y-2">
+                {niches.map((niche) => (
+                  <li key={niche.id}>
+                    <a href="#" className="text-gray-300 hover:text-white transition-colors">
+                      {niche.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            
+            <div>
+              <h4 className="text-lg font-semibold mb-4">Quick Links</h4>
+              <ul className="space-y-2">
+                <li>
+                  <a href="#" className="text-gray-300 hover:text-white transition-colors">
+                    About Us
+                  </a>
+                </li>
+                <li>
+                  <a href="#" className="text-gray-300 hover:text-white transition-colors">
+                    Contact
+                  </a>
+                </li>
+                <li>
+                  <a href="#" className="text-gray-300 hover:text-white transition-colors">
+                    Privacy Policy
+                  </a>
+                </li>
+                <li>
+                  <a href="#" className="text-gray-300 hover:text-white transition-colors">
+                    Terms of Service
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          
+          <div className="border-t border-gray-800 mt-8 pt-8 text-center">
+            <p className="text-gray-400">
+              © 2024 AffiliateHub. All rights reserved. | This site contains affiliate links.
+            </p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default App;
+```
